@@ -1,0 +1,42 @@
+{
+  "summary": "Backend testing for BioStudio complete. All 29 pytest tests passed (100%). Covered: health, courses CRUD, document upload + LLM summary/topics (Claude Sonnet 4.5 via Emergent Universal Key), quiz generation (multiple_choice / true_false / open with correct structures), flashcard generation, calendar exam events with auto-distributed study plan, libretto exams + stats (weighted_average, graduation_base with lode counted as 30), dashboard counts and upcoming_events, and all delete endpoints with persistence verification.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/quizzes/generate, /api/flashcards/generate", "issue": "No upper bound validation on num_questions / num_cards. A malicious value could lead to oversized LLM prompts/responses. Recommend capping (e.g. 1<=n<=30)."},
+      {"endpoint": "POST /api/documents/upload", "issue": "On LLM failure the document is still persisted with summary='Riassunto non disponibile: <error>' and topics=[]. Consider either returning 502 or marking document state so the UI can offer a retry."},
+      {"endpoint": "POST /api/exam-events", "issue": "exam_date is accepted as any ISO string but stored as raw string; no validation that exam_date >= today. Edge case: when exam_date == today, end is forced to today+1 silently which works but is undocumented."},
+      {"endpoint": "GET /api/exam-events", "issue": "No filtering by course_id or date range; could grow unbounded."},
+      {"endpoint": "DELETE /api/courses/{id}", "issue": "No cascade: deleting a course leaves orphan documents/exams/exam_events referencing the dead course_id."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional hardening: add cascade on course delete (remove dependent documents/exams/exam_events) or block delete when references exist.",
+    "Optional: cap num_questions and num_cards on quiz/flashcard generation.",
+    "Optional: validate exam_date >= today on POST /api/exam-events and ensure it is YYYY-MM-DD format."
+  ],
+  "critical_code_review_comments": [
+    "server.py is ~710 lines; still readable but approaching the 700-line guideline. Consider splitting into routers (courses, documents, quiz, flashcards, exam_events, libretto, dashboard) and a separate llm_service module.",
+    "LLM helper builds a fresh LlmChat per request with a new session_id — fine for one-shots, but for quiz/flashcards the request currently has no try/except so an LLM JSON parse error returns 500. Wrap parse_json_response in try/except and return 502 with a friendly message.",
+    "Document upload writes the full extracted text into Mongo without size cap (truncated only for the LLM prompt). Large PDFs could bloat storage. Consider capping persisted text size or storing the file separately.",
+    "@app.on_event('shutdown') is deprecated in FastAPI; consider lifespan handler.",
+    "exam_stats: items currently re-include exams with grade<18 only via a continue branch; the items list misses a stable sort secondary key — minor."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml",
+    "/app/test_reports/iteration_1.json"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "not tested (backend-only request)"},
+  "test_credentials": "N/A - app has no login (user choice)",
+  "seed_data_creation": "Tests create TEST_-prefixed courses, documents, quizzes, flashcards, exams, and exam-events, then clean up all of them in TestDeletions.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend at https://exam-prep-pro-91.preview.emergentagent.com is fully working. /app/backend/tests/backend_test.py is the regression suite (pytest, ~48s incl. 3 LLM calls). All endpoints under /api/. LLM calls return valid JSON with markdown summary + topics. Quiz returns mixed types as requested. Calendar study_plan distributes topics evenly between today (inclusive) and exam_date (exclusive). Libretto stats: lode counts as 30 in weighted_average, graduation_base = raw_weighted_average * 110 / 30 then rounded to 2 decimals.",
+  "rca of the issue": "Only failure during first run was a test-side floating-point rounding mismatch (graduation_base 105.81 vs 105.82). Root cause: test computed expected from already-rounded weighted_average, while server.py computes graduation_base from the RAW weighted_average and then rounds. Fixed in the test by using raw value for expected calculation. Second run: 29/29 pass."
+}
