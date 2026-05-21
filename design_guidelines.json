@@ -1,0 +1,97 @@
+{
+  "theme": "light",
+  "archetype": "Organic & Earthy",
+  "emotion_and_vibe": "Calm, organic, alive, friendly, academic. Feels like a digital herbarium notebook. Minimalist with soft curves and nature-inspired accents.",
+  "typography": {
+    "headings": {
+      "family": "Manrope",
+      "weights": ["400", "700", "800"],
+      "usage": "Use tight letter spacing (tracking-tight) for large headers. Do not center everything; use asymmetric layouts."
+    },
+    "body": {
+      "family": "Nunito",
+      "weights": ["400", "500", "600"],
+      "usage": "Soft, rounded, highly legible for reading long summaries and flashcards."
+    },
+    "sizes": {
+      "h1": "text-4xl sm:text-5xl",
+      "h2": "text-3xl sm:text-4xl",
+      "h3": "text-xl sm:text-2xl",
+      "body": "text-base",
+      "small": "text-sm"
+    }
+  },
+  "colors": {
+    "background_base": "#FDFBF7",
+    "surface": "#FFFFFF",
+    "primary": "#4A6741",
+    "primary_hover": "#5B7C50",
+    "secondary": "#D9734E",
+    "text_primary": "#2D332A",
+    "text_secondary": "#5C6658",
+    "border": "#E5E0D8",
+    "subject_colors": {
+      "botanica": "#A7D4B6",
+      "chimica": "#F7E1A0",
+      "anatomia": "#F4A698",
+      "genetica": "#A3C4D9",
+      "fisiologia": "#D6C4E0"
+    }
+  },
+  "layout_and_spacing": {
+    "spacing_scale": "Generous spacing. Use p-6, p-8, p-12 for containers.",
+    "grid_system": "Bento Grid Protocol. Use grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-6 or gap-8. Mix spans for asymmetry.",
+    "borders_and_shadows": "Cards should have bg-white, rounded-3xl or rounded-2xl, border border-[#E5E0D8], and very soft, diffuse shadows (shadow-sm or custom light shadow). No harsh dropshadows.",
+    "alignment": "Optical alignment. Left-align text blocks. Asymmetry over perfect center alignment."
+  },
+  "animations": {
+    "library": "framer-motion",
+    "micro_interactions": "Hover states on cards (-translate-y-1, shadow-md). Use subtle floating animations for the plant/animal assets in empty states or hero sections.",
+    "page_transitions": "Soft fade-ins and slide-ups for lists and bento grid items (staggered)."
+  },
+  "components_strategy": {
+    "cards": "Cardless feel or highly rounded, flat cards with delicate borders. Internal padding MUST be p-6 or p-8.",
+    "inputs": "Shadcn inputs/selects heavily customized with rounded-full or rounded-xl, soft borders.",
+    "buttons": "rounded-full, generous horizontal padding (px-8 py-3). Primary buttons use #4A6741.",
+    "charts": "Use Recharts (via Shadcn) for the GPA (Media Generale) chart. Style with organic soft curves (monotone line charts) and use the primary/secondary colors.",
+    "icons": "lucide-react for standard UI needs."
+  },
+  "media": {
+    "image_urls": {
+      "leaf_asset": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/6c6364f7-a64c-48d5-ab49-c3c12d54171f/images/3962eb3a2c0a9ee1ba6103efd5ca1f4f4730a5950e0c97f3d524182276c25042.png",
+        "description": "Minimalist flat vector botanical leaf. Use as decorative floating element in hero/dashboard corners or background watermarks."
+      },
+      "fox_asset": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/6c6364f7-a64c-48d5-ab49-c3c12d54171f/images/5707cfd9cb552b9df340976c0cfb502abf96ae85b97a69e46456e531ad5ee130.png",
+        "description": "Sleepy fox wrapped in a leaf. Perfect for 'No upcoming exams' or 'All caught up' empty states in the Calendar/Planner."
+      },
+      "snail_asset": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/6c6364f7-a64c-48d5-ab49-c3c12d54171f/images/e824c7cd0b97dbe389f6b0ae90470365c324f18cfaac7205726198ec985eec6b.png",
+        "description": "Cute snail on a mushroom. Ideal for loading states or 'Study in progress' screens."
+      },
+      "frog_asset": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/6c6364f7-a64c-48d5-ab49-c3c12d54171f/images/5f4279325c6ea75a623eb6bc5604d0a4b0c2f55483bcaebfd587b6f418021a8d.png",
+        "description": "Green frog sitting calmly. Use in the Flashcards/Quiz success screens or 'Upload Complete' dialogs."
+      }
+    }
+  },
+  "pages_and_features": {
+    "dashboard": "Overview of today's study plan, recent uploads, and quick access to quizzes. Feature floating leaf assets in the background.",
+    "upload_and_summaries": "Drag-and-drop zone with dotted borders, organic feel. Summaries display in clean, typography-focused reading views.",
+    "calendar_and_plan": "Calendar showing exam dates with color-coded subjects. Auto-split topics across days.",
+    "quizzes_and_flashcards": "Interactive cards (framer-motion flip). Playful success animations using the frog or fox assets.",
+    "libretto_universitario": "List of all exams across 3 years with grades. Include a smooth curved line chart (Media Generale / GPA) at the top."
+  },
+  "accessibility_and_testing": {
+    "testing": "All interactive elements MUST have data-testid attributes (e.g., data-testid='upload-document-button').",
+    "contrast": "Ensure text over pastel subject colors meets APCA contrast standards. Use #2D332A for dark text."
+  },
+  "instructions_to_main_agent": [
+    "Install framer-motion, lucide-react, recharts, and required shadcn components.",
+    "Use Manrope for headings and Nunito for body text. Update Tailwind config with these fonts.",
+    "Implement the provided color palette in tailwind.config.js.",
+    "Ensure all text is in Italian.",
+    "Sprinkle the generated image URLs (leaf, fox, snail, frog) as img tags or background elements in empty states, corners, and loading screens to fulfill the 'animato minimal con piante e animali' requirement."
+  ]
+}
