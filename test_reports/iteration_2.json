@@ -1,0 +1,36 @@
+{
+  "summary": "End-to-end frontend testing of BioStudio. All 7 requested flows passed: sidebar navigation to all 7 pages with zero console errors; Corsi creation (Botanica, 6 CFU, 1° anno, color #A7D4B6); Materiali upload of test_appunti.txt with 'Nessun corso' -> AI summary generated in ~8s with 6 topic chips and markdown render; Genera Quiz from doc detail produced 6 mixed-type questions (multipla/V-F/aperta), submit-quiz-btn revealed quiz-result; Genera Flashcard produced 12 cards with flip showing back side correctly; Calendario event creation 30 days out with topics Mitosi/Meiosi/Fotosintesi auto-distributed study plan rendered on calendar grid (e.g. 'Mitosi' on day 21) plus event card with toast 'Esame aggiunto, piano studio generato!'; Libretto: created Anatomia exam, toggled passed, edited grade=28, saved -> stat-avg=28.00, stat-wavg=28.00, stat-cfu=8, stat-base=102.7, recharts SVG rendered. All AI generations (Claude Sonnet 4.5 via Emergent universal key) returned valid Italian content.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Calendario / Libretto exam-form / Libretto edit", "issues": ["Date inputs use the browser-native HTML5 date picker (type=date) instead of the shadcn Calendar/Popover component used elsewhere in the design system. This causes a locale-dependent placeholder (mm/dd/yyyy) that is inconsistent with the Italian UI."]},
+      {"screen": "Libretto edit-mode row", "issues": ["Inline edit inputs (grade, lode checkbox, date_passed, Salva/Annulla buttons) are missing data-testid attributes — only the outer exam-{id}, edit-exam, toggle-passed, delete-exam have testids. Tests had to fall back to placeholder=Voto / text=Salva selectors."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Minor (testability): add data-testid to Libretto inline edit fields: edit-grade-input, edit-lode-checkbox, edit-date-input, save-exam-btn, cancel-edit-btn.",
+    "Minor (UX/consistency): replace native <input type='date'> in Calendario.jsx and Libretto.jsx with the shadcn Calendar/Popover component already available under components/ui to match the rest of the Italian-first design language.",
+    "Note: review-request mentioned testid 'submit-course-btn' but the actual implementation uses 'course-submit-btn'. Same pattern in event-submit-btn and exam-submit-btn (suffix style). Suffix style is consistent across the app — recommend updating any external docs/test specs that say 'submit-*' to '*-submit-btn'."
+  ],
+  "critical_code_review_comments": [
+    "Materiali.jsx: upload-course-select uses empty string '' as the value for the 'Nessun corso' option, which works but is brittle if the option list is regenerated; consider using a sentinel like 'none'.",
+    "Libretto.jsx: inline edit row mixes the form schema with read view inside one component (lines 143-176). Extracting an <ExamRow editing/> subcomponent would shrink the file and make the missing testids easier to add.",
+    "DocumentoDetail.jsx: 'Genera Quiz' and 'Genera Flashcard' fire navigation immediately after the await, but there is no loading skeleton on the destination page — users see a blank quiz-detail for the 5–15s LLM call. Consider a loading state on QuizDetail/FlashcardDetail while the resource fetch is pending.",
+    "Calendario.jsx: the per-day cell shows only the topic chip without overflow handling; when multiple topics land on the same day they will visually clip (overflow-hidden). Consider tooltip or +N indicator.",
+    "Per iteration_1 review: server.py is still ~710 lines — splitting into routers (already flagged) remains the highest-leverage refactor."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (from iteration_1)", "frontend": "100% (7/7 flows green)"},
+  "test_credentials": "N/A — app uses no auth (anonymous user, per user choice).",
+  "seed_data_creation": "Created via the UI during the run: Course 'Botanica' (6 CFU, 1° anno, color #A7D4B6), Document 'test_appunti.txt' with AI summary + 6 topics, 1 Quiz (6 questions), 1 Flashcard deck (12 cards), 1 exam-event 30 days out with study_plan, 1 Libretto exam 'Anatomia' (8 CFU, passed, grade 28). All persisted in MongoDB.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Frontend at https://exam-prep-pro-91.preview.emergentagent.com is fully functional. All 11 critical data-testids verified live: nav-{dashboard,corsi,materiali,calendario,quiz,flashcard,libretto}, course-{name-input,cfu-input,year-select,submit-btn}, color-#A7D4B6, upload-{course-select,file-input}, doc-card-{id}, documento-detail, topic-{i}, generate-{quiz,flashcards}-btn, quiz-detail, q-{i}-opt-{j}, q-{i}-{vero|falso}, q-{i}-open, submit-quiz-btn, quiz-result, flashcard-detail, flashcard-flip, flashcard-{front,back}, event-{course-select,date-input,topics-input,submit-btn}, exam-{name-input,cfu-input,year-select,submit-btn}, toggle-passed-{id}, edit-exam-{id}, stat-{avg,wavg,cfu,base}. AI generation latency: summary 6-10s, quiz 10-20s, flashcards 10-15s. No console errors observed on any page.",
+  "rca of the issue": "N/A — no failures."
+}
