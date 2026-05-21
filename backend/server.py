@@ -358,7 +358,7 @@ async def generate_quiz(payload: QuizGenerateRequest):
         context_text = doc.get("text", "")
         title = payload.title or f"Quiz - {doc.get('title','Documento')}"
     elif payload.course_id:
-        docs = await db.documents.find({"course_id": payload.course_id}, {"_id": 0}).to_list(50)
+        docs = await db.documents.find({"course_id": payload.course_id}, {"_id": 0, "text": 1, "title": 1}).to_list(50)
         context_text = "\n\n".join(d.get("text", "") for d in docs)
         title = payload.title or "Quiz Corso"
     else:
@@ -443,7 +443,7 @@ async def generate_flashcards(payload: FlashcardGenerateRequest):
         context_text = doc.get("text", "")
         title = payload.title or f"Flashcard - {doc.get('title','Documento')}"
     elif payload.course_id:
-        docs = await db.documents.find({"course_id": payload.course_id}, {"_id": 0}).to_list(50)
+        docs = await db.documents.find({"course_id": payload.course_id}, {"_id": 0, "text": 1, "title": 1}).to_list(50)
         context_text = "\n\n".join(d.get("text", "") for d in docs)
         title = payload.title or "Flashcard Corso"
     else:
