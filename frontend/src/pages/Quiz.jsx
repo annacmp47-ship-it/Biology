@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { api, ASSETS } from "@/lib/api";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
@@ -11,11 +11,11 @@ export default function Quiz() {
   const [form, setForm] = useState({ document_id: "", course_id: "", num_questions: 8, mc: true, tf: true, open: true });
   const [loading, setLoading] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [q, d, c] = await Promise.all([api.get("/quizzes"), api.get("/documents"), api.get("/courses")]);
     setQuizzes(q.data); setDocs(d.data); setCourses(c.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleGenerate = async (e) => {
     e.preventDefault();

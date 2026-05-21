@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { api, ASSETS } from "@/lib/api";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
@@ -11,11 +11,11 @@ export default function Flashcard() {
   const [form, setForm] = useState({ document_id: "", course_id: "", num_cards: 12 });
   const [loading, setLoading] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [d, doc, c] = await Promise.all([api.get("/flashcards"), api.get("/documents"), api.get("/courses")]);
     setDecks(d.data); setDocs(doc.data); setCourses(c.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleGenerate = async (e) => {
     e.preventDefault();

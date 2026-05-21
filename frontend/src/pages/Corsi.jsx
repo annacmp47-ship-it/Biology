@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { api, SUBJECT_COLORS, ASSETS } from "@/lib/api";
 import { toast } from "sonner";
 import { Plus, Trash2, BookOpen } from "lucide-react";
@@ -8,12 +8,12 @@ export default function Corsi() {
   const [form, setForm] = useState({ name: "", color: SUBJECT_COLORS[0], cfu: 6, year: 1, semester: 1 });
   const [loading, setLoading] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const res = await api.get("/courses");
     setCourses(res.data);
-  };
+  }, []);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleCreate = async (e) => {
     e.preventDefault();

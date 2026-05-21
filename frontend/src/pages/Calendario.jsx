@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ASSETS } from "@/lib/api";
 import { toast } from "sonner";
 import { Plus, Trash2, CalendarDays, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
@@ -14,11 +14,11 @@ export default function Calendario() {
   const [loading, setLoading] = useState(false);
   const [month, setMonth] = useState(() => { const d = new Date(); d.setDate(1); return d; });
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [e, c] = await Promise.all([api.get("/exam-events"), api.get("/courses")]);
     setEvents(e.data); setCourses(c.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleCreate = async (e) => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { api, ASSETS } from "@/lib/api";
 import { toast } from "sonner";
 import { Plus, Trash2, GraduationCap, Check, Edit2, X, Save } from "lucide-react";
@@ -11,11 +11,11 @@ export default function Libretto() {
   const [editing, setEditing] = useState(null);
   const [editData, setEditData] = useState({});
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [e, s] = await Promise.all([api.get("/exams"), api.get("/exams/stats")]);
     setExams(e.data); setStats(s.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleCreate = async (e) => {
     e.preventDefault();

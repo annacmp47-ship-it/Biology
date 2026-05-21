@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api, ASSETS } from "@/lib/api";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
@@ -11,12 +11,12 @@ export default function Materiali() {
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef();
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [d, c] = await Promise.all([api.get("/documents"), api.get("/courses")]);
     setDocs(d.data); setCourses(c.data);
-  };
+  }, []);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [load]);
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
